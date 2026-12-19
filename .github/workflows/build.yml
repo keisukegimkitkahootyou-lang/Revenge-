@@ -3,13 +3,18 @@ on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
-    container: devkitpro/devkitarm
     steps:
       - uses: actions/checkout@v4
-      - run: make
+      - name: unpack
+        run: |
+          rm -rf pkg
+          mkdir pkg
+          unzip -o clock3ds.zip -d pkg
+      - name: build
+        run: docker run --rm -v "$PWD/pkg:/w" -w /w devkitpro/devkitarm make
       - uses: actions/upload-artifact@v4
         with:
           name: clock-3dsx
           path: |
-            clock.3dsx
-            clock.smdh
+            pkg/clock.3dsx
+            pkg/clock.smdh
