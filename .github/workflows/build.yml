@@ -24,5 +24,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: yokai-3gx
-          path: plugin/*.3gx
+          path: |
+            plugin/*.3gx
+            plugin/*.elf
           if-no-files-found: error
