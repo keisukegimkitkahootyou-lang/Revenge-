@@ -42,6 +42,7 @@ namespace CTRPluginFramework
         *menu += new MenuEntry("主人公変更:ケータ", HeroApply, HeroSelect,
                                "設定ボタンで主人公を選んで、チェックをONにしてください。");
 
+        menu->SynchronizeWithFrame(true);
         menu->Run();
         delete menu;
         return 0;
