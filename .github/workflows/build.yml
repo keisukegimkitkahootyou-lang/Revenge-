@@ -1,20 +1,28 @@
-name: build
-on: [push, workflow_dispatch]
+name: build 3gx
+
+on:
+  push:
+  workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: unpack
-        run: |
-          rm -rf pkg
-          mkdir pkg
-          unzip -o clock3ds.zip -d pkg
-      - name: build
-        run: docker run --rm -v "$PWD/pkg:/w" -w /w devkitpro/devkitarm make
+
+      - uses: actions/checkout@v4
+        with:
+          repository: PabloMK7/CTRPluginFramework-BlankTemplate
+          path: plugin
+
+      - name: Copy source
+        run: cp main.cpp plugin/Sources/main.cpp
+
+      - name: Build
+        run: docker run --rm -v "$PWD/plugin:/plugin" -w /plugin pablomk7/libctrpf:0.8.0 make
+
       - uses: actions/upload-artifact@v4
         with:
-          name: clock-3dsx
-          path: |
-            pkg/clock.3dsx
-            pkg/clock.smdh
+          name: yokai-3gx
+          path: plugin/*.3gx
+          if-no-files-found: error
