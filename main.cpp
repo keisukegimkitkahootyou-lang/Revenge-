@@ -3,33 +3,46 @@
 
 namespace CTRPluginFramework
 {
-    static const u32 HERO_ADDR  = 0x003F6400;
-    static const u32 HERO_KEITA = 0x170A4A26;
-    static const u32 HERO_KUMA  = 0x765F5108;
+    struct Model { const char *name; u32 value; };
 
-    static u32 g_hero = HERO_KEITA;
-
-    // チェックON中:選んだ主人公を書き込む
-    void HeroApply(MenuEntry *entry)
+    static const Model MODELS[] =
     {
-        u32 now = 0;
-        if (Process::Read32(HERO_ADDR, now) && now != g_hero)
-            Process::Patch(HERO_ADDR, g_hero);
-    }
+        { "ケータ",       0x170A4A26 },
+        { "クマ",         0x765F5108 },
+        { "カンチ",       0xCEE3366D },
+        { "フミカ",       0x05BFE5C8 },
+        { "Mr.ムービン",  0x8865DB96 },
+        { "トラック",     0xAFA53B22 },
+        { "謎のおじさん", 0x91BC5A7F },
+    };
 
-    // 設定ボタン:ケータ / クマを選ぶ
-    void HeroSelect(MenuEntry *entry)
+    // 選んだモデルを1回書き込む
+    static void SelectModel(MenuEntry *entry, u32 address, const std::string &title)
     {
-        Keyboard kb("主人公を選んでください");
-        std::vector<std::string> list = { "ケータ", "クマ" };
+        Keyboard kb(title + "を選んでください");
+        std::vector<std::string> list;
+        for (const Model &m : MODELS)
+            list.push_back(m.name);
         kb.Populate(list);
 
         int choice = kb.Open();
         if (choice < 0)
             return;
 
-        g_hero = (choice == 0) ? HERO_KEITA : HERO_KUMA;
-        entry->Name() = "主人公変更:" + list[choice];
+        if (Process::Patch(address, MODELS[choice].value))
+            entry->Name() = title + ":" + list[choice];
+        else
+            MessageBox("書き込みに失敗しました")();
+    }
+
+    void MaleSelect(MenuEntry *entry)
+    {
+        SelectModel(entry, 0x003F6400, "男主人公モデル");
+    }
+
+    void FemaleSelect(MenuEntry *entry)
+    {
+        SelectModel(entry, 0x003F63FC, "女主人公モデル");
     }
 
     void PatchProcess(FwkSettings &settings) {}
@@ -37,10 +50,11 @@ namespace CTRPluginFramework
 
     int main(void)
     {
-        PluginMenu *menu = new PluginMenu("Yokai Plugin", 1, 0, 0, "妖怪ウォッチ用プラグイン");
+        PluginMenu *menu = new PluginMenu("Yokai Plugin", 1, 1, 0, "妖怪ウォッチ用プラグイン");
 
-        *menu += new MenuEntry("主人公変更:ケータ", HeroApply, HeroSelect,
-                               "設定ボタンで主人公を選んで、チェックをONにしてください。");
+        // gameFunc を nullptr にすると、ON/OFFではなく設定だけの項目になる
+        *menu += new MenuEntry("男主人公モデル", nullptr, MaleSelect, "歯車ボタンでキャラを選びます。");
+        *menu += new MenuEntry("女主人公モデル", nullptr, FemaleSelect, "歯車ボタンでキャラを選びます。");
 
         menu->SynchronizeWithFrame(true);
         menu->Run();
