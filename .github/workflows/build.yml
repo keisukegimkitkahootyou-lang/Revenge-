@@ -18,6 +18,23 @@ jobs:
       - name: Copy source
         run: cp main.cpp plugin/Sources/main.cpp
 
+      - name: Make SJIS table
+        run: |
+          python3 - <<'EOF'
+          rows = []
+          for u in range(0x3000, 0x10000):
+              if not (u < 0x3100 or 0x4E00 <= u < 0xA000 or 0xFF00 <= u < 0xFF60):
+                  continue
+              try:
+                  b = chr(u).encode("cp932")
+              except UnicodeEncodeError:
+                  continue
+              if len(b) == 2:
+                  rows.append("{0x%04X,0x%04X}," % (u, int.from_bytes(b, "big")))
+          with open("plugin/Includes/sjis.h", "w") as f:
+              f.write("static const u16 SJIS[][2] = {\n" + "\n".join(rows) + "\n};\n")
+          EOF
+
       - name: Build
         run: docker run --rm -v "$PWD/plugin:/plugin" -w /plugin pablomk7/libctrpf:0.8.0 make
 
