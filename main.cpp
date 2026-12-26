@@ -102,3 +102,18 @@ namespace CTRPluginFramework
         menu.OnNewFrame = DrawInfo;
     }
 }
+
+namespace CTRPluginFramework
+{
+    int main(void)
+    {
+        PluginMenu *menu = new PluginMenu("Info Plugin");
+
+        menu->SynchronizeWithFrame(true);
+        InstallInfoOverlay(*menu);
+        menu->Run();
+
+        delete menu;
+        return 0;
+    }
+}
